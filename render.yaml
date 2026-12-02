@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: qchat-screening
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: ANTHROPIC_API_KEY
+        sync: false
