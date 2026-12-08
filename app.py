@@ -148,9 +148,9 @@ def require_age_group(data, lang):
             group = ""
     if group not in AGE_GROUPS:
         raise BadInput(
-            "يرجى اختيار الفئة العمرية للطفل (12–18، 19–24، 25–30، 31–36 شهرًا). الفحص مخصص للأعمار من 12 إلى 36 شهرًا."
+            "يرجى إدخال عمر الطفل. الفحص مخصص للأطفال من سنة إلى 3 سنوات."
             if lang == "ar" else
-            "Please choose the child's age group (12-18, 19-24, 25-30, 31-36 months). The screening is for ages 12 to 36 months."
+            "Please enter the child's age. The screening is for children aged 1 to 3 years."
         )
     return group
 
@@ -199,6 +199,10 @@ def predict():
     group = require_age_group(data, lang)
     result = run(data, lang)
     result["age_group"] = group
+    try:
+        result["age_months"] = int(data["age_months"])
+    except (KeyError, TypeError, ValueError):
+        pass
     return jsonify(result)
 
 
