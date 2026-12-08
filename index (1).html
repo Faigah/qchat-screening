@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفحص المبكر للكشف عن المؤشرات الأولية لاضطراب طيف التوحد</title>
+<!-- عنوان الـ API: فارغ = نفس الخادم. ضع الرابط إذا كانت الواجهة على استضافة منفصلة -->
+<meta name="qchat-api" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, reassuring; written for a worried parent on a phone
+   IDEA: a paediatric clinic's developmental check card, filled in step by step
+   PICTURE: intro = parent and child illustration; quiz = the live question card; result = score ruler + top factors
+   COLOUR and TYPE: warm paper ground, deep teal field, sand and coral accents; IBM Plex Sans Arabic for both scripts
+   LAYOUT: one calm column (max 760px), stepper on top, stacks naturally below 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf7f2,#0f1e1d);--card:light-dark(#ffffff,#162927);--ink:light-dark(#18302d,#eef4f2);
+--muted:light-dark(#5a6c69,#a6b9b5);--line:light-dark(#e8e1d5,#284240);--brand:light-dark(#0d5c54,#5ec8ba);
+--brand2:light-dark(#0a4740,#3fa596);--on:light-dark(#ffffff,#0b1a19);--soft:light-dark(#e6f2ef,#1b3834);
+--sand:light-dark(#f3ead9,#2a2a1f);--accent:#e46d4f;
+--low:light-dark(#1d7a46,#71d49c);--lowS:light-dark(#e5f4ea,#16392a);
+--rev:light-dark(#a8580b,#f2b35e);--revS:light-dark(#fcf0df,#3a2c15);
+--high:light-dark(#b42318,#ff8b7b);--highS:light-dark(#fdebea,#3d1d1a);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+header{background:var(--brand);color:var(--on)}
+.bar{max-width:820px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:14px;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.brand b{display:block;font-size:16px;line-height:1.4;font-weight:600;text-wrap:balance}.brand small{opacity:.8;font-size:13px}
+.lang{display:flex;flex:none;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.lang button{font-size:14px;font-weight:600;border:0;background:none;padding:6px 14px;min-height:38px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--on);color:var(--brand)}
+main{max-width:760px;margin:0 auto;padding:22px 16px 36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,4vw,32px);margin-bottom:16px}
+h1{font-size:clamp(26px,4.2vw,36px);line-height:1.3;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;line-height:1.45;margin:0 0 12px}
+p{margin:0 0 12px}.lead{color:var(--muted);font-size:18px}.hint{color:var(--muted);font-size:14px}
+.btn{font-weight:600;border:0;border-radius:12px;padding:11px 24px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.p{background:var(--brand);color:var(--on)}.btn.p:hover{background:var(--brand2)}.btn.p:disabled{opacity:.35;cursor:not-allowed}
+.btn.g{background:none;border:1px solid var(--line)}.btn.g:hover{background:var(--soft)}
+.btn.big{font-size:18px;padding:13px 30px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.acts{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}.acts .end{margin-inline-start:auto}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:15px;margin:14px 0 0}
+.err{color:var(--high);font-size:15px;margin:10px 0 0}.apierr{background:var(--highS);color:var(--high);border-radius:12px;padding:12px 16px}
+/* intro */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:center}
+.hero svg{width:100%;height:auto;display:block}
+.feats{list-style:none;padding:0;margin:6px 0 18px;display:grid;gap:10px}
+.feats li{display:flex;gap:12px;align-items:flex-start}
+.feats i{flex:none;width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-style:normal;font-weight:700}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:14px}
+/* stepper */
+.stepper{display:flex;gap:8px;margin:0 0 16px;list-style:none;padding:0}
+.stepper li{flex:1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-weight:500}
+.stepper li::before{content:attr(data-n);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--muted);font-weight:700;font-size:13px}
+.stepper li.on{color:var(--ink)}.stepper li.on::before{background:var(--brand);color:var(--on)}
+.stepper li.done::before{content:"✓";background:var(--soft);color:var(--brand)}
+/* info */
+fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:600;padding:0;margin-bottom:8px}
+.req{color:var(--high)}.sub{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+.choice{display:grid;gap:10px}.choice.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.choice.c2{grid-template-columns:repeat(2,minmax(0,160px))}
+.pill{position:relative}.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill span{display:block;text-align:center;padding:10px 8px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500;background:var(--card)}
+.pill input:checked+span{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.pill input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:14px;color:var(--muted)}
+.chip{background:var(--sand);color:var(--ink);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:22px}
+.dots button{height:8px;border:0;border-radius:99px;background:var(--line);padding:0;cursor:pointer}
+.dots button.ok{background:var(--brand);opacity:.55}.dots button.cur{background:var(--brand);opacity:1}
+.dots button:disabled{cursor:default}
+.qt{font-size:clamp(20px,3.2vw,25px);line-height:1.55;margin:0 0 6px;text-wrap:pretty}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:54px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--brand)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.opt[aria-checked=true]{border-color:var(--brand);background:var(--soft)}
+.opt[aria-checked=true] .k{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.kbd{font-size:13px;color:var(--muted);margin-top:12px}
+/* review */
+.rv{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rv li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rv .n{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px}
+.rv b{display:block;font-size:14px;color:var(--muted);font-weight:500}.rv span{font-size:16px;font-weight:600}
+.link{background:none;border:0;color:var(--brand);font-weight:600;cursor:pointer;min-height:40px;padding:0 6px}
+/* loading */
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;margin:10px auto 16px;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+/* result */
+.res{border-top:7px solid var(--c)}.low{--c:var(--low);--cs:var(--lowS)}.review{--c:var(--rev);--cs:var(--revS)}.high{--c:var(--high);--cs:var(--highS)}
+.badge{display:inline-block;font-size:14px;font-weight:600;padding:3px 14px;border-radius:999px;background:var(--cs);color:var(--c);margin-bottom:8px}
+.score{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
+.score b{font-size:clamp(34px,7vw,48px);line-height:1;color:var(--c)}.score b small{font-size:18px;color:var(--muted)}
+.ruler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 10px repeat(7,minmax(0,1fr));gap:4px}
+.ruler span{height:16px;border-radius:4px;background:var(--line)}.ruler span.on{background:var(--c)}
+.ruler .cut{background:none;position:relative}.ruler .cut::after{content:"";position:absolute;top:-6px;bottom:-6px;left:4px;width:2px;border-radius:2px;background:var(--ink)}
+.leg{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.warn{background:var(--revS);color:var(--rev);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+.tops{display:grid;gap:10px}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;border-radius:12px;padding:14px;background:var(--ts)}
+.top.up{--ts:var(--revS);--tc:var(--rev)}.top.down{--ts:var(--lowS);--tc:var(--low)}
+.top .ic{width:34px;height:34px;border-radius:50%;background:var(--card);color:var(--tc);display:grid;place-items:center;font-weight:700}
+.top b{display:block}.top p{margin:2px 0 0;font-size:15px;color:var(--muted)}.top p q{color:var(--ink);font-weight:600;quotes:none}
+.why{margin:0;padding-inline-start:22px}.why li{margin-bottom:8px}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}summary::before{content:"▸";color:var(--brand);transition:transform .15s}
+[dir=rtl] summary::before{content:"◂"}details[open]>summary::before{transform:rotate(-90deg)}[dir=rtl] details[open]>summary::before{transform:rotate(90deg)}
+.xai{display:grid;gap:7px;margin-top:10px}
+.xr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.xr .lb{text-align:end;line-height:1.3}
+.xb{position:relative;direction:ltr;height:22px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.xb i{position:absolute;top:3px;bottom:3px;border-radius:4px}.xb i.up{background:var(--rev);left:50%}.xb i.down{background:var(--low);right:50%}
+.xleg{display:flex;direction:ltr;justify-content:space-between;font-size:13px;font-weight:600}.xleg .d{color:var(--low)}.xleg .u{color:var(--rev)}
+table.tech{border-collapse:collapse;margin-top:8px;width:100%;font-size:14px;color:var(--muted)}
+table.tech td{padding:4px 6px;border-bottom:1px solid var(--line)}table.tech td:last-child{text-align:end;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.steps{margin:0;padding-inline-start:22px}.steps li{margin-bottom:6px}
+.ai{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:12px;white-space:pre-line}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.fade{animation:f .28s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.fade,.spin{animation:none}.opt{transition:none}}
+footer{max-width:760px;margin:auto;text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
+@media(max-width:600px){body{font-size:16px}.brand small{display:none}.brand b{font-size:14px;line-height:1.35}.brand svg{display:none}
+ .hero{grid-template-columns:1fr}.hero svg{max-width:230px;margin:0 auto;order:-1}
+ .choice.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.choice.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stepper li span{display:none}.stepper li.on span{display:inline}
+ .xr{grid-template-columns:minmax(0,7em) minmax(0,1fr)}.kbd{display:none}}
+@media print{header,.acts,.stepper,footer,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid;border-color:#ddd}details{display:block}details>*{display:block}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="currentColor" opacity=".15"/><circle cx="16" cy="12" r="5" fill="currentColor"/><path d="M7 26c1.4-5 5-7.5 9-7.5s7.6 2.5 9 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <div><b id="t-title"></b><small id="t-sub"></small></div>
+  </div>
+  <div class="lang" role="group" aria-label="Language / اللغة">
+    <button id="l-ar" aria-pressed="true">العربية</button><button id="l-en" aria-pressed="false">English</button>
+  </div>
+</div></header>
+<main id="app" aria-live="polite"></main>
+<footer id="t-foot"></footer>
+
+<script>
+{
+const DATA={"Q":[{"id":"A1","text":{"ar":"هل ينظر طفلك إليك عندما تنادي اسمه / اسمها؟","en":"Does your child look at you when you call his/her name?"},"options":{"ar":["دائمًا","عادةً","أحيانًا","نادرًا","أبدًا"],"en":["Always","Usually","Sometimes","Rarely","Never"]},"domain":{"ar":"الاستجابة للاسم","en":"Response to name"},"why":{"ar":"الالتفات عند سماع الاسم من أوائل مهارات التواصل الاجتماعي.","en":"Turning to their name is one of the earliest social-communication skills."}},{"id":"A2","text":{"ar":"هل تجد أنه من السهل عليك أن تحصل على تواصل عيني مع طفلك؟","en":"How easy is it for you to get eye contact with your child?"},"options":{"ar":["سهل جدًا","سهل","صعب","صعب جدًا","مستحيل"],"en":["Very easy","Quite easy","Quite difficult","Very difficult","Impossible"]},"domain":{"ar":"التواصل البصري","en":"Eye contact"},"why":{"ar":"التواصل بالعين أساس لتبادل الانتباه والمشاعر.","en":"Eye contact is the basis for sharing attention and feelings."}},{"id":"A3","text":{"ar":"هل يقوم طفلك بالتأشير عندما يريد شيئًا ما ولا يستطيع الوصول إليه (مثلًا يريد لعبة، حلوى لا يمكنه الوصول إليها فيقوم بالتأشير بإصبع السبابة)؟","en":"Does your child point to indicate that s/he wants something? (e.g. a toy out of reach)"},"options":{"ar":["مرات عديدة في اليوم","بضع مرات في اليوم","بضع مرات في الأسبوع","أقل من مرة في الأسبوع","أبدًا"],"en":["Many times a day","A few times a day","A few times a week","Less than once a week","Never"]},"domain":{"ar":"الإشارة للطلب","en":"Pointing to request"},"why":{"ar":"الإشارة للطلب تدل على استخدام الإيماءات للتواصل قبل الكلام.","en":"Pointing to ask shows the child uses gestures to communicate before speech."}},{"id":"A4","text":{"ar":"هل يقوم طفلك بالتأشير ليشارك الآخرين اهتمامه أو متعته (مثلًا: يقوم بالتأشير على منظر ممتع ومثير لاهتمامه)؟","en":"Does your child point to share interest with you? (e.g. pointing at an interesting sight)"},"options":{"ar":["مرات عديدة في اليوم","بضع مرات في اليوم","بضع مرات في الأسبوع","أقل من مرة في الأسبوع","أبدًا"],"en":["Many times a day","A few times a day","A few times a week","Less than once a week","Never"]},"domain":{"ar":"الإشارة للمشاركة","en":"Pointing to share"},"why":{"ar":"الإشارة لمشاركة الاهتمام من علامات الانتباه المشترك.","en":"Pointing to share interest is a sign of joint attention."}},{"id":"A5","text":{"ar":"هل يمكن لطفلك التظاهر باللعب (لعب تخيلي)، مثلًا يقوم بالاعتناء بالدمية - اللعبة العروس - أو يتكلم بلعبة على شكل تلفون؟","en":"Does your child pretend? (e.g. care for dolls, talk on a toy phone)"},"options":{"ar":["مرات عديدة في اليوم","بضع مرات في اليوم","بضع مرات في الأسبوع","أقل من مرة في الأسبوع","أبدًا"],"en":["Many times a day","A few times a day","A few times a week","Less than once a week","Never"]},"domain":{"ar":"اللعب التخيلي","en":"Pretend play"},"why":{"ar":"اللعب التخيلي يعكس نمو الخيال والفهم الاجتماعي.","en":"Pretend play reflects growing imagination and social understanding."}},{"id":"A6","text":{"ar":"هل طفلك يستطيع أن يتابع بنظره أينما تنظر؟","en":"Does your child follow where you're looking?"},"options":{"ar":["مرات عديدة في اليوم","بضع مرات في اليوم","بضع مرات في الأسبوع","أقل من مرة في الأسبوع","أبدًا"],"en":["Many times a day","A few times a day","A few times a week","Less than once a week","Never"]},"domain":{"ar":"متابعة النظر","en":"Following gaze"},"why":{"ar":"متابعة اتجاه نظر الآخرين من أهم مؤشرات الانتباه المشترك.","en":"Following another person's gaze is a key marker of joint attention."}},{"id":"A7","text":{"ar":"إذا كنت أنت أو أي شخص آخر في الأسرة منزعجًا أو مستاءً بشكل واضح، هل يبدي طفلك رغبته لمواساة المنزعج (بأن يقوم مثلًا بالمسح على شعره أو معانقته)؟","en":"If you or someone else in the family is visibly upset, does your child show signs of wanting to comfort them? (e.g. stroking hair, hugging)"},"options":{"ar":["دائمًا","عادةً","أحيانًا","نادرًا","أبدًا"],"en":["Always","Usually","Sometimes","Rarely","Never"]},"domain":{"ar":"التعاطف","en":"Empathy"},"why":{"ar":"الاستجابة لمشاعر الآخرين تدل على الوعي العاطفي.","en":"Responding to others' feelings shows emotional awareness."}},{"id":"A8","text":{"ar":"هل تصف الكلمات الأولى لطفلك على النحو التالي:","en":"Would you describe your child's first words as:"},"options":{"ar":["نموذجية جدًا","نموذجية","غير عادية بشكل طفيف (قليل)","غير عادية جدًا","لا يتكلم"],"en":["Very typical","Quite typical","Slightly unusual","Very unusual","My child doesn't speak"]},"domain":{"ar":"الكلمات الأولى","en":"First words"},"why":{"ar":"طريقة ظهور الكلام الأول من مؤشرات نمو اللغة.","en":"How first words appear is an indicator of language development."}},{"id":"A9","text":{"ar":"هل يستخدم طفلك الإيماءات البسيطة (مثل يلوّح وداعًا باي-باي)؟","en":"Does your child use simple gestures? (e.g. wave goodbye)"},"options":{"ar":["مرات عديدة في اليوم","بضع مرات في اليوم","بضع مرات في الأسبوع","أقل من مرة في الأسبوع","أبدًا"],"en":["Many times a day","A few times a day","A few times a week","Less than once a week","Never"]},"domain":{"ar":"الإيماءات","en":"Gestures"},"why":{"ar":"الإيماءات البسيطة وسيلة تواصل غير لفظية أساسية.","en":"Simple gestures are a basic form of non-verbal communication."}},{"id":"A10","text":{"ar":"هل يحدّق طفلك إلى اللاشيء وبدون هدف واضح؟","en":"Does your child stare at nothing with no apparent purpose?"},"options":{"ar":["مرات عديدة في اليوم","بضع مرات في اليوم","بضع مرات في الأسبوع","أقل من مرة في الأسبوع","أبدًا"],"en":["Many times a day","A few times a day","A few times a week","Less than once a week","Never"]},"domain":{"ar":"التحديق في الفراغ","en":"Staring at nothing"},"why":{"ar":"التحديق المتكرر بلا هدف قد يدل على انخفاض التفاعل مع المحيط.","en":"Frequent purposeless staring may indicate reduced engagement with surroundings."}}],"cutoff":3,"band":[0.25,0.75],"M":{"mean":[0.571726,0.496881,0.517672,0.530146,0.559252,0.557173,0.553015,0.5842,0.548857,0.629938,0.253638],"scale":[0.494829,0.49999,0.499688,0.49909,0.496477,0.496721,0.497182,0.492859,0.497607,0.482821,0.435093],"coef":[1.326445,1.815259,1.553668,1.140262,1.409363,1.748137,1.558204,1.344177,1.873827,1.263204,0.080002],"intercept":5.633864,"bgMean":[0.571726,0.496881,0.517672,0.530146,0.559252,0.557173,0.553015,0.5842,0.548857,0.629938,0.253638]}};
+const Q=DATA.Q, M=DATA.M, CUT=DATA.cutoff, BAND=DATA.band;
+const API=(document.querySelector('meta[name=qchat-api]')?.content||"").replace(/\/$/,"");
+const AGES=["12-18","19-24","25-30","31-36"];
+const ARC={ar:"أسئلة Q-CHAT-10 © Autism Research Centre, University of Cambridge، والنص العربي من ترجمتها المعتمدة (د. مهند ناظم صبري، د. سمر دقاق بدوي).",
+ en:"Q-CHAT-10 items © Autism Research Centre, University of Cambridge; Arabic text from its published translation (Dr. Mohannad A. Sabri, Dr. Samar Dakkak Badawi)."};
+
+const T={
+ar:{title:"الفحص المبكر للكشف عن المؤشرات الأولية لاضطراب طيف التوحد",sub:"استبيان Q-CHAT-10 للأطفال من 12 إلى 36 شهرًا",
+ foot:"النتيجة يحسبها مودل تعلّم آلي مدرّب على بيانات فحص الأطفال في المملكة العربية السعودية، ويُشرح قراره بقيم SHAP. ",
+ hi:"تعرّف على مؤشرات النمو المبكر لطفلك",intro:"استبيان قصير من 10 أسئلة عن تواصل طفلك وتفاعله في الحياة اليومية. يحلل مودل ذكاء اصطناعي إجاباتك ويشرح لك النتيجة بلغة بسيطة.",
+ f:[["١","10 أسئلة فقط عن سلوك طفلك المعتاد."],["٢","النتيجة تظهر فورًا مع سببها وتأثير كل إجابة."],["٣","إجاباتك لا تُحفظ ولا تُشارك مع أي جهة."]],
+ mins:"حوالي 3 دقائق",ages:"للأعمار 12–36 شهرًا",free:"مجاني وبدون تسجيل",
+ nd:"هذا فحص مبدئي وليس تشخيصًا. يساعدك على معرفة ما إذا كان من المفيد استشارة مختص.",start:"ابدأ الفحص",
+ st:["معلومات الطفل","الأسئلة","النتيجة"],
+ info:"معلومات عن طفلك",age:"الفئة العمرية للطفل",ageO:["12–18 شهرًا","19–24 شهرًا","25–30 شهرًا","31–36 شهرًا"],ageH:"الفحص مخصص للأطفال من 12 إلى 36 شهرًا.",
+ fam:"هل يوجد فرد من العائلة المقربة مشخّص باضطراب طيف التوحد؟",famH:"مثل الأب أو الأم أو الإخوة.",yes:"نعم",no:"لا",req:"مطلوب",
+ ageErr:"يرجى اختيار الفئة العمرية للطفل.",famErr:"يرجى الإجابة عن سؤال التاريخ العائلي.",
+ back:"رجوع",prev:"السابق",next:"التالي",toReview:"مراجعة الإجابات",
+ qn:(i,n)=>`السؤال ${i} من ${n}`,pick:"اختر الإجابة الأقرب لسلوك طفلك المعتاد.",kbd:"يمكنك استخدام الأرقام 1–5 في لوحة المفاتيح للاختيار.",
+ rvT:"راجع إجاباتك",rvH:"تأكد من الإجابات قبل عرض النتيجة. يمكنك تعديل أي إجابة.",edit:"تعديل",see:"عرض النتيجة",
+ loading:"يحلل المودل الإجابات…",slow:"الخادم يستيقظ بعد فترة توقف، قد يستغرق ذلك حتى دقيقة. شكرًا لصبرك.",
+ sc:"درجة الاستبيان",l1:"0–3 ضمن الحد",l2:"4–10 فوق الحد",
+ topUp:"أهم ما رفع النتيجة",topDown:"أكثر ما طمأن في إجاباتك",ans:"إجابتك",
+ whyT:"لماذا هذه النتيجة؟",xaiT:"تأثير كل إجابة على قرار المودل",
+ xaiH:"البرتقالي دفع النتيجة نحو وجود مؤشرات، والأخضر دفعها بعيدًا عنها. الشريط الأطول هو الأكثر تأثيرًا.",
+ down:"خفّض النتيجة",up:"رفع النتيجة",tech:"التفاصيل التقنية",method:"طريقة الشرح",base:"القيمة الأساسية (log-odds)",out:"مخرج المودل (log-odds)",prob:"الاحتمال",fh:"التاريخ العائلي",
+ stepsT:"الخطوات المقترحة",print:"طباعة أو حفظ PDF",copy:"نسخ ملخص النتيجة",copied:"تم النسخ ✓",again:"فحص طفل آخر",
+ aiBtn:"اشرح لي النتيجة بالذكاء الاصطناعي",aiLoad:"يكتب الشرح…",aiErr:"تعذر توليد الشرح الآن.",
+ local:"حُسبت النتيجة على جهازك بنفس المودل لأن الخادم لم يستجب.",q:"السؤال",
+ lv:{low:"منخفض",review:"يحتاج مراجعة",high:"مرتفع"},
+ head:{low:"مؤشرات منخفضة",review:"نتيجة حدّية تحتاج مراجعة",high:"توجد مؤشرات تستدعي التقييم"},
+ sum:{low:"إجاباتك لا تُظهر مؤشرات واضحة لسمات طيف التوحد في هذا الفحص. استمر في متابعة نمو طفلك وراجع الطبيب إذا لاحظت أي قلق.",
+  review:"النتيجة قريبة من الحد الفاصل، ولا يمكن الحكم عليها بثقة من الاستبيان وحده. نوصي بعرض الطفل على طبيب أطفال أو مختص نمو.",
+  high:"إجاباتك تُظهر عدة مؤشرات مرتبطة بسمات طيف التوحد. هذا ليس تشخيصًا، لكن نوصي بحجز تقييم لدى طبيب أطفال أو مختص نمو في أقرب وقت."},
+ r_score:(s,pos)=>`حصل طفلك على ${s} من 10. يُعد الفحص إيجابيًا عندما تزيد الدرجة عن 3، `+(pos?"ودرجة طفلك فوق هذا الحد.":"ودرجة طفلك ضمن هذا الحد."),
+ r_up:l=>`حسب تحليل المودل، أكثر الإجابات التي رفعت النتيجة كانت في: ${l}.`,r_down:l=>`وأكثر الإجابات التي خفّضتها كانت في: ${l}.`,
+ r_near:"الدرجة قريبة من الحد الفاصل (3 أو 4 نقاط)، وهي المنطقة التي تقل فيها دقة الفحص؛ تغيير إجابة واحدة قد يغيّر النتيجة، لذا يُنصح بمراجعة مختص.",
+ r_fam:"ذكرت وجود تاريخ عائلي للتوحد. أثره في المودل صغير مقارنة بإجابات الأسئلة، لكنه سبب إضافي لمتابعة نمو الطفل بانتظام.",
+ r_mis:"توقع المودل يختلف عن قاعدة المقياس في هذه الحالة، لذا عوملت النتيجة كحالة تحتاج مراجعة.",sep:"، ",
+ steps:{low:["تابع مراحل النمو في زيارات التطعيم الدورية.","أعد الاستبيان بعد 3 إلى 6 أشهر إن كان الطفل دون 3 سنوات.","استشر الطبيب إذا لاحظت تراجعًا في الكلام أو التفاعل."],
+  review:["اعرض النتيجة على طبيب الأطفال في أقرب زيارة.","راقب الجوانب التي رفعت النتيجة لمدة أسبوعين ودوّن ملاحظاتك.","أعد الاستبيان بعد شهر للمقارنة."],
+  high:["احجز موعدًا مع طبيب أطفال أو مختص نمو وخذ معك هذه النتيجة.","التدخل المبكر يحسّن النتائج كثيرًا، فلا تؤجل التقييم.","دوّن أمثلة من سلوك طفلك اليومي في الجوانب المذكورة لتعرضها على المختص."]},
+ disc:"هذه أداة فحص مبدئي وليست تشخيصًا طبيًا. التشخيص يتم فقط عبر مختص مؤهل."},
+en:{title:"Early Screening for Initial Indicators of Autism Spectrum Disorder",sub:"Q-CHAT-10 questionnaire for children aged 12–36 months",
+ foot:"The result is computed by a machine-learning model trained on Saudi toddler screening data, and its decision is explained with SHAP values. ",
+ hi:"Understand your child's early development signs",intro:"A short 10-question checklist about how your child communicates and interacts day to day. An AI model analyses your answers and explains the result in plain language.",
+ f:[["1","Just 10 questions about your child's usual behaviour."],["2","See the result instantly, with the reasons and each answer's effect."],["3","Your answers are not stored or shared."]],
+ mins:"About 3 minutes",ages:"Ages 12–36 months",free:"Free, no sign-up",
+ nd:"This is a screening, not a diagnosis. It helps you decide whether to consult a specialist.",start:"Start the screening",
+ st:["About your child","Questions","Result"],
+ info:"About your child",age:"Child's age group",ageO:["12–18 months","19–24 months","25–30 months","31–36 months"],ageH:"The screening is for children aged 12 to 36 months.",
+ fam:"Does an immediate family member have a diagnosis of autism?",famH:"For example a parent or sibling.",yes:"Yes",no:"No",req:"Required",
+ ageErr:"Please choose your child's age group.",famErr:"Please answer the family history question.",
+ back:"Back",prev:"Previous",next:"Next",toReview:"Review answers",
+ qn:(i,n)=>`Question ${i} of ${n}`,pick:"Choose the answer closest to your child's usual behaviour.",kbd:"Tip: press 1–5 on your keyboard to choose.",
+ rvT:"Review your answers",rvH:"Check your answers before seeing the result. You can change any of them.",edit:"Change",see:"See result",
+ loading:"The model is analysing your answers…",slow:"The server is waking up after being idle; this can take up to a minute. Thanks for your patience.",
+ sc:"Questionnaire score",l1:"0–3 within range",l2:"4–10 above cut-off",
+ topUp:"What raised the result most",topDown:"Most reassuring answers",ans:"Your answer",
+ whyT:"Why this result?",xaiT:"How each answer affected the model's decision",
+ xaiH:"Orange pushed the result towards indicators; green pushed it away. Longer bars mattered more.",
+ down:"Lowered the result",up:"Raised the result",tech:"Technical details",method:"Explanation method",base:"Base value (log-odds)",out:"Model output (log-odds)",prob:"Probability",fh:"Family history",
+ stepsT:"Suggested next steps",print:"Print or save as PDF",copy:"Copy result summary",copied:"Copied ✓",again:"Screen another child",
+ aiBtn:"Explain my result with AI",aiLoad:"Writing the explanation…",aiErr:"Couldn't generate the explanation right now.",
+ local:"Computed on your device with the same model because the server didn't respond.",q:"Question",
+ lv:{low:"Low",review:"Needs review",high:"High"},
+ head:{low:"Low indicators",review:"Borderline result — needs review",high:"Indicators that warrant an assessment"},
+ sum:{low:"Your answers do not show clear signs of autistic traits on this screen. Keep following your child's development and see a doctor if anything worries you.",
+  review:"The result is close to the cut-off and can't be judged confidently from the questionnaire alone. We recommend showing your child to a paediatrician or developmental specialist.",
+  high:"Your answers show several signs associated with autistic traits. This is not a diagnosis, but we recommend booking an assessment with a paediatrician or developmental specialist soon."},
+ r_score:(s,pos)=>`Your child scored ${s} out of 10. The screen is positive when the score is above 3, `+(pos?"and your child's score is above it.":"and your child's score is within it."),
+ r_up:l=>`According to the model's analysis, the answers that raised the result most were in: ${l}.`,r_down:l=>`The answers that lowered it most were in: ${l}.`,
+ r_near:"The score is next to the cut-off (3 or 4 points), where screening is least accurate; changing a single answer could change the result, so a specialist review is advised.",
+ r_fam:"You reported a family history of autism. Its effect in the model is small compared with the questionnaire answers, but it is an extra reason to monitor development regularly.",
+ r_mis:"The model's prediction differs from the questionnaire rule in this case, so the result is treated as needing review.",sep:", ",
+ steps:{low:["Keep tracking milestones at routine check-ups.","Repeat the questionnaire in 3–6 months if your child is under 3.","See a doctor if you notice a loss of speech or social engagement."],
+  review:["Show this result to your paediatrician at the next visit.","Watch the areas that raised the result for two weeks and write down what you see.","Repeat the questionnaire in one month to compare."],
+  high:["Book an appointment with a paediatrician or developmental specialist and take this result with you.","Early intervention makes a big difference, so don't delay the assessment.","Note examples of your child's everyday behaviour in the areas listed to share with the specialist."]},
+ disc:"This is a screening tool, not a medical diagnosis. Only a qualified professional can diagnose autism."}
+};
+
+// ===== state (progress survives a page reload) =====
+const store={get(k,d){try{const v=sessionStorage.getItem(k)??localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v,local){try{(local?localStorage:sessionStorage).setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get("qchat-lang","ar");
+const saved=store.get("qchat-state",null);
+const S=Object.assign({step:"intro",qi:0,a:Array(10).fill(null),fam:null,age:"",back:false},saved||{},{res:null,err:"",ai:null,slow:false});
+if(S.step==="load"||S.step==="res")S.step=S.a.every(v=>v!==null)?"review":"intro";
+let apiOK=null,aiOn=false;
+const save=()=>store.set("qchat-state",{step:S.step,qi:S.qi,a:S.a,fam:S.fam,age:S.age,back:S.back});
+const app=document.getElementById("app");
+const t=()=>T[lang];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+
+// ===== API with timeout =====
+async function api(path,body,ms=30000){
+  if(!window.fetch)throw new Error("nofetch");
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);
+  try{
+    const r=await fetch(API+"/api/v1"+path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,signal:c.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error(j.error||"HTTP "+r.status);e.server=r.status<500;throw e}
+    return j;
+  }finally{clearTimeout(tm)}
+}
+// يوقظ الخادم مبكرًا بينما يقرأ ولي الأمر صفحة الترحيب
+async function warm(){try{const h=await api("/health",null,60000);apiOK=h.status==="ok";aiOn=!!h.ai_explanations}catch(e){apiOK=false}if(S.step==="res")render()}
+
+// ===== local model (same logistic regression + linear SHAP), used only if the server can't be reached =====
+const point=(i,k)=>i===9?+(k<=2):+(k>=2);
+function localReport(){
+  const L=t(),x=S.a.map((k,i)=>point(i,k));x.push(S.fam?1:0);
+  const w=M.coef.map((c,j)=>c/M.scale[j]);
+  const phi=x.map((v,j)=>w[j]*(v-M.bgMean[j]));
+  const out=M.intercept+x.reduce((s,v,j)=>s+w[j]*(v-M.mean[j]),0);
+  const base=M.intercept+M.bgMean.reduce((s,v,j)=>s+w[j]*(v-M.mean[j]),0);
+  const p=1/(1+Math.exp(-out)),score=x.slice(0,10).reduce((a,b)=>a+b,0);
+  let level=p>BAND[1]?"high":p>=BAND[0]?"review":"low";
+  const near=score===CUT||score===CUT+1;if(near&&level==="low")level="review";
+  const mis=(score>CUT)!==(p>=.5);if(mis)level="review";
+  const rows=Q.map((q,i)=>({id:q.id,number:i+1,question:q.text[lang],domain:q.domain[lang],why:q.why[lang],answer:q.options[lang][S.a[i]],point:x[i],shap:+phi[i].toFixed(4)}));
+  rows.push({id:"family_history",domain:L.fh,point:x[10],shap:+phi[10].toFixed(4)});
+  const up=rows.slice(0,10).filter(r=>r.shap>0).sort((a,b)=>b.shap-a.shap),dn=rows.slice(0,10).filter(r=>r.shap<0).sort((a,b)=>a.shap-b.shap);
+  const reasons=[L.r_score(score,score>CUT)];
+  if(up.length)reasons.push(L.r_up(up.slice(0,3).map(r=>r.domain).join(L.sep)));
+  if(dn.length&&level!=="high")reasons.push(L.r_down(dn.slice(0,3).map(r=>r.domain).join(L.sep)));
+  if(near)reasons.push(L.r_near);if(S.fam)reasons.push(L.r_fam);if(mis)reasons.push(L.r_mis);
+  const sv={};rows.forEach(r=>sv[r.id]=r.shap);
+  return {level,level_label:L.lv[level],headline:L.head[level],summary:L.sum[level],score,cutoff:CUT,probability:+p.toFixed(4),near_cutoff:near,
+    reasons,contributions:rows.sort((a,b)=>Math.abs(b.shap)-Math.abs(a.shap)),next_steps:L.steps[level],warnings:[],disclaimer:L.disc,
+    xai:{method:"linear_shap",base_value:+base.toFixed(4),output_value:+out.toFixed(4),probability:+p.toFixed(4),shap_values:sv},src:"local"};
+}
+const payload=()=>({lang,answers:Object.fromEntries(S.a.map((k,i)=>["A"+(i+1),k])),family_history:S.fam,age_group:S.age});
+async function predict(){
+  if(apiOK!==false){
+    try{const r=await api("/predict",payload(),apiOK?20000:65000);r.src="api";apiOK=true;return r}
+    catch(e){if(e.server)throw e;apiOK=false}
+  }
+  if(!M)throw new Error("server");
+  return localReport();
+}
+
+// ===== views =====
+const stepper=n=>`<ol class="stepper">${t().st.map((s,i)=>`<li data-n="${i+1}" class="${i<n?"done":i===n?"on":""}"><span>${s}</span></li>`).join("")}</ol>`;
+const heroSVG=`<svg viewBox="0 0 260 220" role="img" aria-hidden="true">
+<circle cx="130" cy="112" r="100" fill="var(--soft)"/><circle cx="205" cy="45" r="16" fill="var(--sand)"/><circle cx="45" cy="175" r="10" fill="var(--sand)"/>
+<path d="M60 200c4-46 26-70 52-70s48 24 52 70z" fill="var(--brand)"/><circle cx="112" cy="96" r="24" fill="var(--brand)"/>
+<path d="M140 200c3-30 18-46 36-46s33 16 36 46z" fill="var(--accent)"/><circle cx="176" cy="132" r="17" fill="var(--accent)"/>
+<path d="M150 170c-10-6-20-10-30-6" stroke="var(--brand)" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M196 70l6-12M208 82l12-5M188 64l-2-13" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+function vIntro(L){return `<section class="card fade"><div class="hero"><div>
+<h1>${L.hi}</h1><p class="lead">${L.intro}</p>
+<ul class="feats">${L.f.map(([n,x])=>`<li><i>${n}</i><span>${x}</span></li>`).join("")}</ul>
+<button class="btn p big" data-act="info">${L.start}</button>
+<div class="meta"><span>⏱ ${L.mins}</span><span>👶 ${L.ages}</span><span>🔒 ${L.free}</span></div></div>${heroSVG}</div>
+<div class="note">${L.nd}</div></section>`}
+function vInfo(L){return `${stepper(0)}<section class="card fade"><h2>${L.info}</h2>
+<fieldset><legend>${L.age} <span class="req" aria-label="${L.req}">*</span></legend>
+<div class="choice c4">${AGES.map((g,i)=>`<label class="pill"><input type="radio" name="age" value="${g}" ${S.age===g?"checked":""}><span>${L.ageO[i]}</span></label>`).join("")}</div><span class="sub">${L.ageH}</span></fieldset>
+<fieldset><legend>${L.fam} <span class="req" aria-label="${L.req}">*</span></legend>
+<div class="choice c2"><label class="pill"><input type="radio" name="fam" value="1" ${S.fam===true?"checked":""}><span>${L.yes}</span></label>
+<label class="pill"><input type="radio" name="fam" value="0" ${S.fam===false?"checked":""}><span>${L.no}</span></label></div><span class="sub">${L.famH}</span></fieldset>
+${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}
+<div class="acts"><button class="btn g" data-act="intro">${L.back}</button><button class="btn p" data-act="toQ">${L.next}</button></div></section>`}
+function vQ(L){const q=Q[S.qi],sel=S.a[S.qi],firstEmpty=S.a.indexOf(null),reach=firstEmpty<0?9:firstEmpty;
+return `${stepper(1)}<section class="card fade"><div class="qtop"><span>${L.qn(S.qi+1,10)}</span><span class="chip">${esc(q.domain[lang])}</span></div>
+<div class="dots">${Q.map((_,i)=>`<button data-go="${i}" aria-label="${L.qn(i+1,10)}" class="${i===S.qi?"cur":S.a[i]!==null?"ok":""}" ${i>reach?"disabled":""}></button>`).join("")}</div>
+<h2 class="qt">${esc(q.text[lang])}</h2><p class="hint">${L.pick}</p>
+<div class="opts" role="radiogroup" aria-label="${esc(q.text[lang])}">${q.options[lang].map((o,k)=>`<button class="opt" role="radio" aria-checked="${sel===k}" data-k="${k}"><span class="k">${k+1}</span><span>${esc(o)}</span></button>`).join("")}</div>
+<p class="kbd">${L.kbd}</p>
+<div class="acts"><button class="btn g" data-act="prev">${L.prev}</button><button class="btn p" data-act="next" ${sel===null?"disabled":""}>${S.back||S.qi===9?L.toReview:L.next}</button></div></section>`}
+function vReview(L){return `${stepper(1)}<section class="card fade"><h2>${L.rvT}</h2><p class="hint">${L.rvH}</p>
+<ul class="rv">${Q.map((q,i)=>`<li><span class="n">${i+1}</span><div><b>${esc(q.domain[lang])}</b><span>${esc(q.options[lang][S.a[i]])}</span></div><button class="link" data-edit="${i}">${L.edit}</button></li>`).join("")}</ul>
+${S.err?`<p class="apierr" role="alert">${esc(S.err)}</p>`:""}
+<div class="acts"><button class="btn g" data-act="info">${L.back}</button><button class="btn p big" data-act="submit">${L.see}</button></div></section>`}
+function vLoad(L){return `${stepper(2)}<section class="card fade" style="text-align:center"><div class="spin"></div><p>${L.loading}</p>${S.slow?`<p class="hint">${L.slow}</p>`:""}</section>`}
+function vRes(L){const r=S.res,x=r.xai,c=r.contributions,lbl=i=>i.id==="family_history"?L.fh:i.domain;
+ const mx=Math.max(...c.map(i=>Math.abs(i.shap)),.001);
+ const segs=[];for(let i=1;i<=10;i++){segs.push(`<span class="${i<=r.score?"on":""}"></span>`);if(i===r.cutoff)segs.push(`<span class="cut"></span>`)}
+ const items=c.filter(i=>i.id!=="family_history");
+ const showUp=r.level!=="low"&&items.some(i=>i.shap>0);
+ const top=(showUp?items.filter(i=>i.shap>0).sort((a,b)=>b.shap-a.shap):items.filter(i=>i.shap<0).sort((a,b)=>a.shap-b.shap)).slice(0,3);
+ const bars=c.map(i=>`<div class="xr"><span class="lb">${esc(lbl(i))}</span><div class="xb" title="SHAP ${i.shap}"><i class="${i.shap>0?"up":"down"}" style="width:${(Math.abs(i.shap)/mx*50).toFixed(1)}%"></i></div></div>`).join("");
+ const ai=aiOn&&r.src==="api"?`<div class="acts noprint" style="margin-top:12px"><button class="btn g" data-act="ai" ${S.ai==="loading"?"disabled":""}>✨ ${S.ai==="loading"?L.aiLoad:L.aiBtn}</button></div>${S.ai&&S.ai!=="loading"?`<div class="ai">${esc(S.ai)}</div>`:""}`:"";
+ return `${stepper(2)}<section class="card res ${r.level} fade"><span class="badge">${esc(r.level_label)}</span><h1>${esc(r.headline)}</h1><p class="lead">${esc(r.summary)}</p>
+<div class="score"><span>${L.sc}</span><b>${r.score}<small> / 10</small></b></div>
+<div class="ruler" aria-hidden="true">${segs.join("")}</div><div class="leg"><span>${L.l1}</span><span>${L.l2}</span></div>
+${(r.warnings||[]).map(w=>`<div class="warn">${esc(w)}</div>`).join("")}</section>
+${top.length?`<section class="card"><h2>${showUp?L.topUp:L.topDown}</h2><div class="tops">${top.map(i=>`<div class="top ${i.shap>0?"up":"down"}"><span class="ic">${i.shap>0?"↑":"↓"}</span><div><b>${esc(i.domain)}</b><p>${L.ans}: <q>${esc(i.answer)}</q></p><p>${esc(i.why)}</p></div></div>`).join("")}</div></section>`:""}
+<section class="card"><h2>${L.whyT}</h2><ul class="why">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${ai}</section>
+<section class="card"><details open><summary><h2 style="margin:0">${L.xaiT}</h2></summary><p class="hint" style="margin-top:8px">${L.xaiH}</p>
+<div class="xai">${bars}<div class="xr"><span></span><div class="xleg"><span class="d">◀ ${L.down}</span><span class="u">${L.up} ▶</span></div></div></div>
+<details><summary>${L.tech}</summary><table class="tech"><tr><td>${L.method}</td><td>${esc(x.method)}</td></tr><tr><td>${L.base}</td><td>${x.base_value}</td></tr>
+<tr><td>${L.out}</td><td>${x.output_value}</td></tr><tr><td>${L.prob}</td><td>${x.probability}</td></tr>
+${c.map(i=>`<tr><td>SHAP · ${esc(lbl(i))}</td><td>${i.shap>0?"+":""}${i.shap}</td></tr>`).join("")}</table></details></details>
+${r.src==="local"?`<p class="src">${L.local}</p>`:""}</section>
+<section class="card"><h2>${L.stepsT}</h2><ol class="steps">${r.next_steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="note">${esc(r.disclaimer)}</div>
+<div class="acts">${inFrame?"":`<button class="btn g" data-act="print">🖨 ${L.print}</button>`}<button class="btn g" data-act="copy">${L.copy}</button><button class="btn p end" data-act="restart">${L.again}</button></div></section>`}
+
+function render(focus){
+  const L=t();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=L.title;
+  document.getElementById("t-title").textContent=L.title;document.getElementById("t-sub").textContent=L.sub;document.getElementById("t-foot").textContent=L.foot+ARC[lang];
+  document.getElementById("l-ar").setAttribute("aria-pressed",lang==="ar");document.getElementById("l-en").setAttribute("aria-pressed",lang==="en");
+  app.innerHTML={intro:vIntro,info:vInfo,q:vQ,review:vReview,load:vLoad,res:vRes}[S.step](L);
+  save();
+  if(focus){const h=app.querySelector("h1,h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"smooth"})}
+}
+function go(step){S.step=step;S.err="";render(true)}
+function choose(k){S.a[S.qi]=k;render();setTimeout(()=>{if(S.step==="q"&&S.a[S.qi]===k)advance()},230)}
+function advance(){if(S.a[S.qi]===null)return;if(S.back||S.qi===9){S.back=false;go("review")}else{S.qi++;render(true)}}
+async function submit(){
+  go("load");const slowT=setTimeout(()=>{if(S.step==="load"){S.slow=true;render()}},3500);
+  try{S.res=await predict();S.ai=null;S.slow=false;go("res")}
+  catch(e){S.slow=false;S.step="review";S.err=e.server?e.message:(lang==="ar"?"تعذر الاتصال بخادم التحليل. تحقق من اتصالك وحاول مرة أخرى.":"Couldn't reach the analysis server. Check your connection and try again.");render()}
+  finally{clearTimeout(slowT)}
+}
+function summaryText(){const L=t(),r=S.res;
+ return [L.title,"",`${L.sc}: ${r.score}/10 — ${r.level_label}`,r.headline,"",...r.reasons.map(x=>"• "+x),"",
+  ...Q.map((q,i)=>`${L.q} ${i+1} (${q.domain[lang]}): ${q.options[lang][S.a[i]]}`),"",r.disclaimer].join("\n")}
+
+app.addEventListener("click",async e=>{
+  const o=e.target.closest(".opt");if(o)return choose(+o.dataset.k);
+  const d=e.target.closest("[data-go]");if(d){S.qi=+d.dataset.go;return render(true)}
+  const ed=e.target.closest("[data-edit]");if(ed){S.qi=+ed.dataset.edit;S.back=true;return go("q")}
+  const b=e.target.closest("[data-act]");if(!b)return;const act=b.dataset.act,L=t();
+  if(act==="intro")go("intro");
+  else if(act==="info")go("info");
+  else if(act==="toQ"){if(!AGES.includes(S.age)){S.err=L.ageErr;return render()}if(S.fam===null){S.err=L.famErr;return render()}
+    S.qi=Math.max(0,S.a.indexOf(null));if(S.a.every(v=>v!==null))return go("review");go("q")}
+  else if(act==="next")advance();
+  else if(act==="prev"){if(S.back){S.back=false;return go("review")}if(S.qi===0)return go("info");S.qi--;render(true)}
+  else if(act==="submit")submit();
+  else if(act==="restart"){S.a=Array(10).fill(null);S.fam=null;S.age="";S.res=null;S.ai=null;S.qi=0;S.back=false;go("intro")}
+  else if(act==="print"){try{window.print()}catch(err){}}
+  else if(act==="ai"){S.ai="loading";render();try{S.ai=(await api("/explain/ai",payload(),45000)).explanation}catch(err){S.ai=L.aiErr}render()}
+  else if(act==="copy"){navigator.clipboard.writeText(summaryText()).then(()=>{b.textContent=L.copied;setTimeout(()=>b.textContent=L.copy,1800)}).catch(()=>{})}
+});
+app.addEventListener("change",e=>{
+  if(e.target.name==="age"){S.age=e.target.value;S.err="";app.querySelector(".err")?.remove();save()}
+  if(e.target.name==="fam"){S.fam=e.target.value==="1";S.err="";app.querySelector(".err")?.remove();save()}
+});
+document.addEventListener("keydown",e=>{
+  if(S.step!=="q"||e.altKey||e.ctrlKey||e.metaKey)return;
+  const n="12345١٢٣٤٥".indexOf(e.key);if(n>=0){e.preventDefault();choose(n%5)}
+  else if(e.key==="Enter"&&S.a[S.qi]!==null&&!e.target.closest?.("button"))advance();
+});
+async function setLang(l){
+  lang=l;store.set("qchat-lang",l,true);
+  if(S.step==="res"){if(S.res.src==="api"){try{S.res=Object.assign(await api("/predict",payload()),{src:"api"})}catch(e){S.res=localReport()}}else S.res=localReport();S.ai=null}
+  render();
+}
+document.getElementById("l-ar").addEventListener("click",()=>setLang("ar"));
+document.getElementById("l-en").addEventListener("click",()=>setLang("en"));
+render();warm();
+}
+</script>
+</body>
+</html>
