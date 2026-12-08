@@ -26,7 +26,7 @@ TXT = {
         "r_near": "الدرجة قريبة من الحد الفاصل (3 أو 4 نقاط)، وهي المنطقة التي تقل فيها دقة الفحص؛ تغيير إجابة واحدة قد يغيّر النتيجة، لذا يُنصح بمراجعة مختص.",
         "r_fam": "ذكرت وجود تاريخ عائلي للتوحد. أثره في المودل صغير مقارنة بإجابات الأسئلة، لكنه سبب إضافي لمتابعة نمو الطفل بانتظام.",
         "r_mis": "توقع المودل يختلف عن قاعدة المقياس في هذه الحالة، لذا عوملت النتيجة كحالة تحتاج مراجعة.",
-        "age_w": "هذا الاستبيان مصمم للأطفال من 12 إلى 36 شهرًا، لذا قد لا تكون النتيجة دقيقة لعمر طفلك.",
+        "age_w": "هذا الاستبيان مصمم للأطفال من سنة إلى 3 سنوات، لذا قد لا تكون النتيجة دقيقة لعمر طفلك.",
         "sep": "، ",
         "steps": {
             "low": ["تابع مراحل النمو في زيارات التطعيم الدورية.", "أعد الاستبيان بعد 3 إلى 6 أشهر إن كان الطفل دون 3 سنوات.", "استشر الطبيب إذا لاحظت تراجعًا في الكلام أو التفاعل."],
@@ -49,7 +49,7 @@ TXT = {
         "r_near": "The score is next to the cut-off (3 or 4 points), where screening is least accurate; changing a single answer could change the result, so a specialist review is advised.",
         "r_fam": "You reported a family history of autism. Its effect in the model is small compared with the questionnaire answers, but it is an extra reason to monitor development regularly.",
         "r_mis": "The model's prediction differs from the questionnaire rule in this case, so the result is treated as needing review.",
-        "age_w": "This questionnaire is designed for children aged 12 to 36 months, so the result may be less accurate for your child's age.",
+        "age_w": "This questionnaire is designed for children aged 1 to 3 years, so the result may be less accurate for your child's age.",
         "sep": ", ",
         "steps": {
             "low": ["Keep tracking milestones at routine check-ups.", "Repeat the questionnaire in 3–6 months if your child is under 3.", "See a doctor if you notice a loss of speech or social engagement."],
