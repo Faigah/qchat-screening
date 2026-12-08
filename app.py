@@ -31,11 +31,21 @@ from report import build_report
 from xai import ModelExplainer
 
 ROOT = Path(__file__).parent
-MODEL_PATH = Path(os.getenv("MODEL_PATH", ROOT / "model" / "model.joblib"))
-META = json.loads((ROOT / "model" / "meta.json").read_text(encoding="utf-8"))
+
+
+def find_file(name, folder):
+    """يبحث عن الملف داخل المجلد، أو في جذر المشروع إذا رُفعت الملفات بدون مجلدات."""
+    for p in (ROOT / folder / name, ROOT / name):
+        if p.exists():
+            return p
+    raise FileNotFoundError(f"{name} not found in {folder}/ or project root")
+
+
+MODEL_PATH = Path(os.getenv("MODEL_PATH") or find_file("model.joblib", "model"))
+META = json.loads(find_file("meta.json", "model").read_text(encoding="utf-8"))
 FEATURES = META["features"]
 MODEL = joblib.load(MODEL_PATH)
-EXPLAINER = ModelExplainer(MODEL, FEATURES, np.load(ROOT / "model" / "background.npy"))
+EXPLAINER = ModelExplainer(MODEL, FEATURES, np.load(find_file("background.npy", "model")))
 
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 ANTHROPIC_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -79,7 +89,8 @@ def parse_record(data, lang="ar"):
     يقبل أحد شكلين:
       answers: {"A1": 0..4, ...}  فهرس الخيار كما يختاره ولي الأمر (A=0 ... E=4)
       items:   {"A1": 0|1, ...}   الأسئلة مصححة مسبقًا (مثل ملف البيانات)
-    مع family_history (true/false أو yes/no) و age_months اختياري.
+    مع family_history (true/false أو yes/no).
+    الفئة العمرية (age_group) مطلوبة في /predict: 12-18 أو 19-24 أو 25-30 أو 31-36.
     """
     msg = {
         "ar": ("يرجى الإجابة على جميع الأسئلة. الناقصة: ", "قيمة غير صالحة للسؤال ", "يرجى تحديد وجود تاريخ عائلي للتوحد."),
@@ -123,6 +134,27 @@ def parse_record(data, lang="ar"):
     return parsed_answers, parsed_items, bool(fam), age
 
 
+AGE_GROUPS = {"12-18": (12, 18), "19-24": (19, 24), "25-30": (25, 30), "31-36": (31, 36)}
+
+
+def require_age_group(data, lang):
+    """الفئة العمرية مطلوبة: age_group من AGE_GROUPS، أو age_months بين 12 و36."""
+    group = str(data.get("age_group") or "").strip()
+    if group not in AGE_GROUPS and data.get("age_months") not in (None, ""):
+        try:
+            m = int(data["age_months"])
+            group = next((g for g, (lo, hi) in AGE_GROUPS.items() if lo <= m <= hi), "")
+        except (TypeError, ValueError):
+            group = ""
+    if group not in AGE_GROUPS:
+        raise BadInput(
+            "يرجى اختيار الفئة العمرية للطفل (12–18، 19–24، 25–30، 31–36 شهرًا). الفحص مخصص للأعمار من 12 إلى 36 شهرًا."
+            if lang == "ar" else
+            "Please choose the child's age group (12-18, 19-24, 25-30, 31-36 months). The screening is for ages 12 to 36 months."
+        )
+    return group
+
+
 def run(record, lang):
     answers, items, fam, age = parse_record(record, lang)
     x = np.array([items[f] if f != "family_history" else int(fam) for f in FEATURES], dtype=float)
@@ -164,7 +196,10 @@ def model_info():
 def predict():
     data = request.get_json(silent=True) or {}
     lang = _lang(data.get("lang"))
-    return jsonify(run(data, lang))
+    group = require_age_group(data, lang)
+    result = run(data, lang)
+    result["age_group"] = group
+    return jsonify(result)
 
 
 @app.post("/api/v1/predict/batch")
@@ -215,6 +250,7 @@ def explain_ai():
     lang = _lang(data.get("lang"))
     if not ANTHROPIC_KEY:
         return jsonify(error="AI explanations are not enabled on this server."), 503
+    require_age_group(data, lang)
     rep = run(data, lang)
     facts = {
         "level": rep["level_label"], "score": rep["score"], "cutoff": rep["cutoff"],
@@ -253,7 +289,8 @@ def _preflight(_):
 # ---------- الواجهة ----------
 @app.get("/")
 def index():
-    return send_from_directory(ROOT / "web", "index.html")
+    page = find_file("index.html", "web")
+    return send_from_directory(page.parent, page.name)
 
 
 if __name__ == "__main__":
