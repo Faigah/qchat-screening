@@ -1,0 +1,41 @@
+{
+  "features": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "family_history"
+  ],
+  "odds_ratios_per_sd": {
+    "A1": 3.768,
+    "A2": 6.143,
+    "A3": 4.729,
+    "A4": 3.128,
+    "A5": 4.093,
+    "A6": 5.744,
+    "A7": 4.75,
+    "A8": 3.835,
+    "A9": 6.513,
+    "A10": 3.537,
+    "family_history": 1.083
+  },
+  "cv_metrics": {
+    "n_records": 481,
+    "f1": 0.997,
+    "sensitivity": 0.9939,
+    "specificity": 1.0,
+    "accuracy": 0.9958,
+    "auc": 1.0,
+    "needs_review_share": 0.0416
+  },
+  "review_band": [
+    0.25,
+    0.75
+  ]
+}
